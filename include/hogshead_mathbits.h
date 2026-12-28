@@ -2,7 +2,7 @@
 #ifndef HOGSHEAD_MATHBITS_H
 #define HOGSHEAD_MATHBITS_H
 #include "hogshead.h"
-#include "mathbits/number_abi.h"
+#include "numberwang/number_abi.h"
 static inline uint64_t hhd_mb_gcd_(uint64_t a,uint64_t b)
 {
     while(b){uint64_t t=a%b;a=b;b=t;}return a;

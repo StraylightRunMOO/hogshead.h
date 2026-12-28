@@ -388,11 +388,12 @@ Requires Radix with the optional `radix_units.h` profile (commit 344afe6fec104b4
 
 ### Exact rational interoperability
 
-Include `hogshead_mathbits.h` with Mathbits' number ABI available.
+Include `hogshead_mathbits.h` with Numberwang's frozen `mb_*` number ABI
+available (`numberwang/number_abi.h`).
 `hhd_factor_to_ratio` exports reduced exact metadata (approximate factors
 return HHD_ERR_RANGE); `hhd_factor_from_ratio` imports canonical ratios,
 ignores ABI v1 reserved input bytes and canonicalizes negative zero.
 The cached double is approximate; exactness refers to rational metadata.
 No change to Hogshead's existing factor layout or default dependencies.
 
-`make test-mathbits MATHBITS_INCLUDE=../mathbits/include`
+`make test-numberwang NUMBERWANG_INCLUDE=../mathbits/include`
