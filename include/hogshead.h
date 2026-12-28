@@ -108,7 +108,8 @@ hhd_status hhd_unit_pow(const hhd_unit_t *a,int power,hhd_unit_t *out);
 
 /* Parse a unit/positive scale expression. Registry NULL = builtins only.
  * Parsing is allocation-free, bounded by the constants above, and uses
- * the C numeric locale. Output unchanged on error; error may be NULL.
+ * the C numeric locale unless HOGSHEAD_USE_RADIX is enabled in the
+ * implementation TU. Output unchanged on error; error may be NULL.
  * Byte-counted input need not terminate. Registry pointers and source
  * are borrowed during the call. Whitespace, * and / have conventional
  * multiplicative precedence; use parentheses for multi-unit denominators.
@@ -157,6 +158,9 @@ const char *hhd_status_string(hhd_status status);
 #define HOGSHEAD_IMPLEMENTATION_INCLUDED
 
 #include <math.h>
+#ifdef HOGSHEAD_USE_RADIX
+#include "radix_units.h"
+#endif
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
@@ -626,6 +630,30 @@ static hhd_status hhd_fail_(hhd_parser_ *p,hhd_status s,size_t where)
 /* Decimal literal: exact uint64 ratio if representable, otherwise strtod.
  * strtod used only on a lexically validated decimal, and must consume all.
  * A range-limited exponent keeps decimal-to-rational operations bounded. */
+#ifdef HOGSHEAD_USE_RADIX
+static hhd_status hhd_number_(hhd_parser_ *p,hhd_factor_t *out)
+{
+    size_t start=p->pos;
+    radix_decimal d;
+    radix_ratio q;
+    radix_status rs;
+    double value;
+    /* Unit adjacency is language syntax: "3eV" is three electronvolts. */
+    rs=radix_scan_unit_prefix(p->src+start,p->len-start,&d);
+    if(rs!=RADIX_OK) return hhd_fail_(p,rs==RADIX_LIMIT?HHD_ERR_LIMIT:HHD_ERR_SYNTAX,start);
+    if(d.length>=128u) return hhd_fail_(p,HHD_ERR_LIMIT,start);
+    p->pos+=d.length;
+    rs=radix_decimal_f64(&d,&value);
+    if(rs!=RADIX_OK || value<=0.0) return hhd_fail_(p,HHD_ERR_RANGE,start);
+    rs=radix_decimal_ratio(&d,&q);
+    if(rs==RADIX_OK) {
+        *out=hhd_rational_(q.numerator,q.denominator,1);
+    } else if(rs==RADIX_LIMIT) {
+        *out=hhd_approx_(value);
+    } else return hhd_fail_(p,HHD_ERR_SYNTAX,start);
+    return HHD_OK;
+}
+#else
 static hhd_status hhd_number_(hhd_parser_ *p,hhd_factor_t *out)
 {
     char buf[128],*end=NULL;
@@ -678,6 +706,7 @@ static hhd_status hhd_number_(hhd_parser_ *p,hhd_factor_t *out)
     }
     *out=hhd_approx_(value); return HHD_OK;
 }
+#endif
 
 static hhd_status hhd_expr_(hhd_parser_ *p,unsigned depth,hhd_unit_t *out);
 static hhd_status hhd_atom_(hhd_parser_ *p,unsigned depth,hhd_unit_t *out)

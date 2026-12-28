@@ -5,6 +5,7 @@
 #include <float.h>
 #include <string.h>
 #include <math.h>
+#include <locale.h>
 #define CHECK(c) do { if(!(c)) { fprintf(stderr,"%s:%d: %s\n",__FILE__,__LINE__,#c); exit(1); } } while(0)
 static int equal(double a,double b)
 { return fabs(a-b)<=1e-12*fmax(fabs(b),DBL_MIN); }
@@ -211,6 +212,22 @@ static void batch_and_fuzz_tests(void)
 }
 int main(void)
 {
+#ifdef HOGSHEAD_USE_RADIX
+    {
+        hhd_unit_t unit;
+        const hhd_definition_t defs[]={{"eV","m",0}};
+        const hhd_registry_t reg={defs,1};
+        CHECK(hhd_parse(&reg,"3eV",&unit,NULL)==HHD_OK && unit.scale.num==3);
+        CHECK(hhd_parse(NULL,"0.000000000000000000125 m",&unit,NULL)==HHD_OK);
+        CHECK(unit.scale.num==1 && unit.scale.den==UINT64_C(8000000000000000000));
+        if(setlocale(LC_NUMERIC,"de_DE.UTF-8") || setlocale(LC_NUMERIC,"de_DE.utf8")) {
+            CHECK(hhd_parse(NULL,"2.54e-2 m",&unit,NULL)==HHD_OK);
+            CHECK(unit.scale.num==127 && unit.scale.den==5000);
+            CHECK(setlocale(LC_NUMERIC,"C")!=NULL);
+            puts("hogshead: Radix decimal-comma locale test passed");
+        }
+    }
+#endif
     registry_tests(); conversion_tests(); invalid_tests(); custom_tests(); batch_and_fuzz_tests();
     printf("hogshead: %zu builtins; dimensional algebra, parser, conversion, registry and fuzz smoke OK\n",hhd_builtin_count());
     return 0;
