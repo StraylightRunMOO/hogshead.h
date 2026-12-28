@@ -88,7 +88,7 @@ if(HHD_BUILD_BENCHMARKS)
     target_link_libraries(hogshead_bench PRIVATE hogshead::hogshead)
     hhd_configure(hogshead_bench)
 endif()
-install(FILES include/hogshead.h include/hogshead_reckon.h include/hogshead_bear.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(FILES include/hogshead.h include/hogshead_reckon.h include/hogshead_bear.h include/hogshead_mathbits.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 install(TARGETS hogshead hogshead_headers EXPORT hogsheadTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
 install(EXPORT hogsheadTargets NAMESPACE hogshead:: DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/hogshead)
 configure_package_config_file(cmake/hogsheadConfig.cmake.in

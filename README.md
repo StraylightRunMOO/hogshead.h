@@ -385,3 +385,14 @@ make test-radix RADIX_INCLUDE=../radix.h/include STD=c11
 ```
 
 Requires Radix with the optional `radix_units.h` profile (commit 344afe6fec104b4719b945eb4e337b45cde51491). Reduced rational metadata is retained whenever Radix can represent it; otherwise the existing explicitly approximate factor path is used. Hogshead still owns unit names, dimensions and exponent precedence.
+
+### Exact rational interoperability
+
+Include `hogshead_mathbits.h` with Mathbits' number ABI available.
+`hhd_factor_to_ratio` exports reduced exact metadata (approximate factors
+return HHD_ERR_RANGE); `hhd_factor_from_ratio` imports canonical ratios,
+ignores ABI v1 reserved input bytes and canonicalizes negative zero.
+The cached double is approximate; exactness refers to rational metadata.
+No change to Hogshead's existing factor layout or default dependencies.
+
+`make test-mathbits MATHBITS_INCLUDE=../mathbits/include`

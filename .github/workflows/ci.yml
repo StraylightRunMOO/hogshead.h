@@ -61,3 +61,18 @@ jobs:
           ref: 344afe6fec104b4719b945eb4e337b45cde51491
           path: deps/radix
       - run: make test-radix STD=${{ matrix.standard }} RADIX_INCLUDE=deps/radix/include
+
+  mathbits-integration:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        standard: [c99, c11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: StraylightRunMOO/mathbits
+          ref: 2097ad1a9bd76b3801dfa8495b8d4500bb723a56
+          path: deps/mathbits
+      - run: make test-mathbits STD=${{ matrix.standard }} MATHBITS_INCLUDE=deps/mathbits/include
+      - run: make test-mathbits STD=${{ matrix.standard }} BUILD=build-ratio-san MATHBITS_INCLUDE=deps/mathbits/include CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer" LDFLAGS="-fsanitize=address,undefined"
