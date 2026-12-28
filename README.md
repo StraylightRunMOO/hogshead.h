@@ -371,3 +371,17 @@ prepared plan. Plan caching and an indexed precompiled registry are future work.
 ## License
 
 MIT — Copyright (c) 2026 StraylightRunMOO.
+
+## Optional locale-independent numeric codec
+
+Define `HOGSHEAD_USE_RADIX` in the implementation translation unit and
+make Radix's include directory visible. Define `RADIX_IMPLEMENTATION` in
+exactly one C translation unit (or link its implementation separately).
+The standalone configuration remains unchanged. The optional parser
+preserves the existing literal size limit and range-error policy.
+
+```sh
+make test-radix RADIX_INCLUDE=../radix.h/include STD=c11
+```
+
+Requires Radix with the optional `radix_units.h` profile (commit 344afe6fec104b4719b945eb4e337b45cde51491). Reduced rational metadata is retained whenever Radix can represent it; otherwise the existing explicitly approximate factor path is used. Hogshead still owns unit names, dimensions and exponent precedence.

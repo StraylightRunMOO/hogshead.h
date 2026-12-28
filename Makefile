@@ -41,3 +41,10 @@ sanitize:
 	$(MAKE) BUILD=$(BUILD)-san CFLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer" LDFLAGS="-fsanitize=address,undefined" test
 clean:
 	rm -rf $(BUILD) $(BUILD)-san
+
+# Optional integration test; provide an existing Radix checkout (no fetch).
+RADIX_INCLUDE ?= ../radix.h/include
+.PHONY: test-radix
+test-radix: | $(BUILD)
+	$(CC) $(CPPFLAGS) -I$(RADIX_INCLUDE) $(CFLAGS) -std=$(STD) $(WARN) -DHOGSHEAD_USE_RADIX tests/test_hogshead.c tests/radix_impl.c $(LDFLAGS) $(LDLIBS) -o $(BUILD)/test-radix
+	$(BUILD)/test-radix
