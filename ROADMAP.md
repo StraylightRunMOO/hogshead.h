@@ -13,7 +13,7 @@
 ## P1 — Harden and precompile registries
 - Coverage reports, libFuzzer, independent unit-expression generators,
   arbitrary precision reference arithmetic and round-trip properties.
-- Exact-factor range improvements (mathbits checked i128 and rational
+- Exact-factor range improvements (Numberwang checked i128 and rational
   arithmetic; separate powers of ten/two; strict require-exact mode).
 - Locale-independent decimal parser, registry name indexing, interned unit
   IDs, cached immutable resolved definitions and bounded registry validator.
@@ -49,7 +49,7 @@
 - Native Pigeon quantity formatting and dimension-aware tensor IR; import
   conversion expressions into fused kernels without intermediate copies.
 - EigenMOO registry import/export and shared conversion plans.
-- mathbits numerical types, tensio metadata, Lagrange/Sisyphus scientific
+- Numberwang numerical types, tensio metadata, Lagrange/Sisyphus scientific
   use cases, Hilbert College educational demonstrations.
 
 No P1–P4 features are advertised as implemented.

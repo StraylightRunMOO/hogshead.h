@@ -49,9 +49,8 @@ test-radix: | $(BUILD)
 	$(CC) $(CPPFLAGS) -I$(RADIX_INCLUDE) $(CFLAGS) -std=$(STD) $(WARN) -DHOGSHEAD_USE_RADIX tests/test_hogshead.c tests/radix_impl.c $(LDFLAGS) $(LDLIBS) -o $(BUILD)/test-radix
 	$(BUILD)/test-radix
 
-NUMBERWANG_INCLUDE ?= ../mathbits/include
-MATHBITS_INCLUDE ?= $(NUMBERWANG_INCLUDE)
-.PHONY: test-mathbits test-numberwang
-test-mathbits test-numberwang: | $(BUILD)
-	$(CC) $(CPPFLAGS) -I$(NUMBERWANG_INCLUDE) $(CFLAGS) -std=$(STD) $(WARN) tests/test_mathbits.c $(LDFLAGS) $(LDLIBS) -o $(BUILD)/test-mathbits
-	$(BUILD)/test-mathbits
+NUMBERWANG_INCLUDE ?= ../numberwang.h/include
+.PHONY: test-numberwang
+test-numberwang: | $(BUILD)
+	$(CC) $(CPPFLAGS) -I$(NUMBERWANG_INCLUDE) $(CFLAGS) -std=$(STD) $(WARN) tests/test_numberwang.c $(LDFLAGS) $(LDLIBS) -o $(BUILD)/test-numberwang
+	$(BUILD)/test-numberwang
